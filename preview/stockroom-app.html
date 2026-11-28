@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stockroom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0ee;--surface:#fff;--ink:#1c2b30;--muted:#5d6e72;--line:#dfe4e2;--teal:#0f6b72;--deep:#153a40;--amber:#c77700;--side-ink:#dbe7e8;
+--s-out-bg:#f6dcd8;--s-out:#b3372b;--s-re-bg:#fbe8c8;--s-re:#8a5200;--s-dead-bg:#e3e7e6;--s-dead:#5d6e72;--s-over-bg:#dce8f2;--s-over:#285a85;--s-ok-bg:#dcefe3;--s-ok:#2f7d4f;--err-bg:#f6dcd8;--err:#b3372b;--ok-bg:#dcefe3;--ok:#2f7d4f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a1d;--surface:#18262a;--ink:#e6eeee;--muted:#93a6a9;--line:#2a3b40;--teal:#4cb5bd;--deep:#0b1315;--amber:#e8a13a;
+--s-out-bg:#4a2420;--s-out:#f0a79f;--s-re-bg:#4a3516;--s-re:#f0c47a;--s-dead-bg:#2a3639;--s-dead:#a3b3b6;--s-over-bg:#1f3447;--s-over:#9cc4e8;--s-ok-bg:#1d3a2a;--s-ok:#8fd4a8;--err-bg:#4a2420;--err:#f0a79f;--ok-bg:#1d3a2a;--ok:#8fd4a8}}
+:root[data-theme="dark"]{--bg:#101a1d;--surface:#18262a;--ink:#e6eeee;--muted:#93a6a9;--line:#2a3b40;--teal:#4cb5bd;--deep:#0b1315;--amber:#e8a13a;
+--s-out-bg:#4a2420;--s-out:#f0a79f;--s-re-bg:#4a3516;--s-re:#f0c47a;--s-dead-bg:#2a3639;--s-dead:#a3b3b6;--s-over-bg:#1f3447;--s-over:#9cc4e8;--s-ok-bg:#1d3a2a;--s-ok:#8fd4a8;--err-bg:#4a2420;--err:#f0a79f;--ok-bg:#1d3a2a;--ok:#8fd4a8}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Public Sans',system-ui,sans-serif;line-height:1.5}
+.shell{display:grid;grid-template-columns:210px 1fr;min-height:100vh}
+aside{background:var(--deep);color:var(--side-ink);padding:1.5rem 1rem;display:flex;flex-direction:column;gap:1.5rem}
+.brand{font-size:1.3rem;font-weight:700;color:#fff;padding:0 .5rem}
+nav{display:flex;flex-direction:column;gap:.15rem}
+nav button{background:none;border:0;color:inherit;text-align:left;padding:.55rem .75rem;border-radius:6px;font:inherit;cursor:pointer}
+nav button:hover{background:rgba(255,255,255,.08)}
+nav button.on{background:#fff;color:#153a40;font-weight:600}
+.me{margin-top:auto;font-size:.85rem;padding:0 .5rem;opacity:.8}
+main{padding:1.75rem clamp(1rem,3vw,2.25rem);min-width:0}
+h1{font-size:1.65rem;margin:0 0 1rem;letter-spacing:-.01em}
+h2{font-size:1.02rem;margin:0 0 .7rem}
+.note{background:var(--s-over-bg);color:var(--s-over);padding:.5rem .8rem;border-radius:6px;font-size:.85rem;margin-bottom:1.25rem}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));background:var(--surface);border:1px solid var(--line);border-radius:8px;margin-bottom:1.25rem}
+.strip div{padding:.9rem 1.1rem;border-right:1px solid var(--line)}
+.strip div:last-child{border:0}
+.strip b{display:block;font-size:1.5rem}
+.strip span{color:var(--muted);font-size:.85rem}
+.strip .w b{color:var(--amber)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:1.1rem;margin-bottom:1.25rem}
+.split{display:grid;grid-template-columns:3fr 2fr;gap:1.25rem}
+.split .box{margin:0}
+svg{width:100%;height:auto;display:block}
+.attn{list-style:none;margin:0;padding:0}
+.attn li{display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0;border-top:1px solid var(--line)}
+.attn li:first-child{border:0}
+small,.m{color:var(--muted)}
+small{display:block}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th{font-size:.82rem;color:var(--muted);font-weight:600;text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:.55rem .6rem;border-bottom:1px solid var(--line);white-space:nowrap}
+.r{text-align:right}
+.pill{display:inline-block;padding:.1rem .55rem;border-radius:999px;font-size:.76rem;font-weight:600}
+.out{background:var(--s-out-bg);color:var(--s-out)}.reorder{background:var(--s-re-bg);color:var(--s-re)}.dead{background:var(--s-dead-bg);color:var(--s-dead)}.overstock{background:var(--s-over-bg);color:var(--s-over)}.ok{background:var(--s-ok-bg);color:var(--s-ok)}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.9rem;align-items:end}
+input,select{font:inherit;padding:.4rem .6rem;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+label{font-size:.82rem;font-weight:500;display:flex;flex-direction:column;gap:.2rem}
+button.p{background:var(--teal);color:#fff;border:0;padding:.5rem .9rem;border-radius:6px;font:inherit;font-weight:500;cursor:pointer}
+:root[data-theme="dark"] button.p{color:#0b1315}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.p{color:#0b1315}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.ok-msg{color:var(--s-ok);font-size:.88rem;margin-bottom:.6rem}
+@media (max-width:860px){.shell{grid-template-columns:1fr}aside{flex-direction:row;flex-wrap:wrap;align-items:center;padding:.75rem 1rem}nav{flex-direction:row;flex-wrap:wrap}.me{margin:0 0 0 auto}.split{grid-template-columns:1fr}}
+[hidden]{display:none!important}
+.login{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.art{position:relative;background:var(--deep);color:#fff;padding:clamp(2rem,6vw,5rem);display:flex;flex-direction:column;justify-content:center;gap:1rem}
+.lbrand{font-weight:700;font-size:1.2rem;position:absolute;top:1.5rem;left:clamp(2rem,6vw,5rem)}
+.art h1{font-size:clamp(2rem,4vw,3rem);line-height:1.1;letter-spacing:-.02em;margin:0;max-width:16ch}
+.art p{margin:0;max-width:42ch;color:#bcd1d3;font-size:1.05rem}
+.panel{padding:clamp(2rem,6vw,5rem);display:flex;align-items:center}
+.panel form,.done{width:100%;max-width:420px;display:flex;flex-direction:column;gap:1rem}
+.panel h2{margin:0;font-size:1.5rem}
+.panel label{font-size:.88rem;gap:.3rem}
+.panel input{padding:.6rem .75rem}
+.pw{position:relative;display:block}.pw input{width:100%;padding-right:4.5rem}
+.pw button{position:absolute;right:.4rem;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--teal);font:inherit;font-size:.85rem;cursor:pointer;padding:.25rem .4rem}
+.go{padding:.7rem;font-weight:600}
+.link{background:none;border:0;color:var(--teal);text-decoration:underline;font:inherit;cursor:pointer;padding:0;align-self:flex-start}
+.lerr{background:var(--err-bg);color:var(--err);padding:.55rem .8rem;border-radius:6px;font-size:.9rem}
+.hint{font-size:.85rem;color:var(--muted);margin:0}
+.hint button{background:none;border:0;padding:0;font:inherit;color:var(--teal);text-decoration:underline;cursor:pointer}
+.me .link{color:var(--side-ink);margin-top:.35rem;display:block}
+.role{display:inline-block;margin-top:.15rem;font-size:.78rem;opacity:.75}
+@media (max-width:860px){.login{grid-template-columns:1fr}.art{padding-top:5rem;padding-bottom:2rem}}
+</style>
+</head>
+<body>
+<div class="login" id="login" hidden>
+  <section class="art"><div class="lbrand">Stockroom</div><h1>Know what to order before the shelf is empty.</h1><p>Stockroom tracks every sale, forecasts demand, and tells you what to reorder and how much.</p></section>
+  <section class="panel" id="lpanel"></section>
+</div>
+<div class="shell" id="shell" hidden>
+<aside><div class="brand">Stockroom</div>
+<nav id="nav"></nav>
+<div class="me" id="me"></div></aside>
+<main id="main"></main>
+</div>
+<script>
+const RAW=[['SKU-1001','Cotton T-shirt','Apparel',180,399,14,40,7,20],['SKU-1002','Denim jeans','Apparel',520,1199,6,160,10,15],['SKU-1003','Running shoes','Footwear',900,1999,4,14,14,10],['SKU-1004','Steel water bottle','Home',150,349,9,300,5,30],['SKU-1005','LED desk lamp','Home',400,899,3,0,12,8],['SKU-1006','USB-C cable','Electronics',60,199,25,500,4,60],['SKU-1007','Wireless mouse','Electronics',350,799,7,90,8,15],['SKU-1008','Bluetooth speaker','Electronics',1100,2499,3,600,15,10],['SKU-1009','A5 notebook','Stationery',25,60,40,150,5,50],['SKU-1010','Gel pen pack','Stationery',30,80,30,900,4,40],['SKU-1011','Yoga mat','Fitness',300,749,0,55,9,10],['SKU-1012','Backpack 25L','Travel',450,999,5,70,9,12]];
+let seed=7;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const D=60,A=.2;
+const P=RAW.map(([sku,name,cat,cost,price,dem,stock,lead,safe],i)=>({id:i+1,sku,name,cat,cost,price,stock,lead,safe,s:Array.from({length:D},(_,d)=>{const w=[0,6].includes(new Date(Date.now()-(D-1-d)*864e5).getDay())?1.3:1;return Math.round(dem*w*(.6+rnd()*.8))})}));
+const inr=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n);
+const LBL={out:'Out of stock',reorder:'Reorder now',dead:'No sales in 60 days',overstock:'Overstocked',ok:'Healthy'};
+function calc(){const it=P.map(p=>{let l=p.s[0];for(let i=1;i<D;i++)l=A*p.s[i]+(1-A)*l;const avg=Math.round(l*100)/100,sold=p.s.reduce((a,b)=>a+b,0),rop=Math.ceil(avg*p.lead)+p.safe,dl=avg>0?Math.floor(p.stock/avg):null;
+let st='ok';if(p.stock===0)st='out';else if(sold===0)st='dead';else if(p.stock<=rop)st='reorder';else if(dl>120)st='overstock';
+const sug=st==='out'||st==='reorder'?Math.max(1,Math.ceil(avg*(p.lead+30)+p.safe-p.stock)):0;
+return{...p,avg,sold,rop,dl,st,sug,rev:sold*p.price}});
+const tot=it.reduce((a,i)=>a+i.rev,0)||1;let c=0;[...it].sort((a,b)=>b.rev-a.rev).forEach(i=>{i.abc=i.rev===0?'C':c<.8?'A':c<.95?'B':'C';c+=i.rev/tot});return it}
+let view='Dashboard',f={q:'',cat:'',st:''},msg='';
+const NAV=['Dashboard','Products','Reorder'];
+const pill=s=>`<span class="pill ${s}">${LBL[s]}</span>`;
+function chart(it){const tot=Array(D).fill(0);it.forEach(i=>i.s.forEach((v,k)=>tot[k]+=v));const fc=Math.round(it.reduce((a,i)=>a+i.avg,0));
+const act=tot.slice(D-30),all=[...act,...Array(7).fill(fc)];const W=600,H=230,L=34,B=24,mx=Math.max(...all)*1.1||1;
+const x=i=>L+i*(W-L-8)/(all.length-1),y=v=>H-B-v/mx*(H-B-10);
+const pa=act.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+const pf=[act[29],...Array(7).fill(fc)].map((v,i)=>`${i?'L':'M'}${x(29+i).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+const grid=[0,.5,1].map(t=>{const v=Math.round(mx*t/1.1);return`<line x1="${L}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`}).join('');
+return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Units sold per day for 30 days with a 7 day forecast">${grid}<path d="${pa}" fill="none" stroke="var(--teal)" stroke-width="2"/><path d="${pf}" fill="none" stroke="var(--amber)" stroke-width="2" stroke-dasharray="5 4"/><text x="${x(0)}" y="${H-6}" font-size="11" fill="var(--muted)">30 days ago</text><text x="${x(29)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--muted)">today</text><text x="${W-8}" y="${H-6}" text-anchor="end" font-size="11" fill="var(--amber)">forecast</text></svg>`}
+function dash(it){const att=it.filter(i=>['out','reorder'].includes(i.st)).sort((a,b)=>(a.dl??-1)-(b.dl??-1));const top=[...it].sort((a,b)=>b.sold-a.sold).slice(0,5);
+const s30=it.reduce((a,i)=>a+i.s.slice(D-30).reduce((x,y)=>x+y,0),0);
+return`<h1>Stock position today</h1><div class="strip"><div><b>${it.length}</b><span>Products tracked</span></div><div><b>${inr(it.reduce((a,i)=>a+i.stock*i.cost,0))}</b><span>Stock value at cost</span></div><div class="${att.length?'w':''}"><b>${att.length}</b><span>Need reordering</span></div><div><b>${s30}</b><span>Units sold in 30 days</span></div></div>
+<div class="split"><div class="box"><h2>Units sold per day, with 7-day forecast</h2>${chart(it)}</div><div class="box"><h2>Needs attention</h2>${att.length?`<ul class="attn">${att.map(p=>`<li><div><b>${p.name}</b><small>${p.stock} left${p.dl!=null?`, about ${p.dl} days of stock`:''}</small></div><div style="text-align:right">${pill(p.st)}<small>Order ${p.sug}</small></div></li>`).join('')}</ul>`:'<p class="m">Nothing is running low.</p>'}</div></div>
+<div class="box" style="margin-top:1.25rem"><h2>Best sellers, last 60 days</h2><div class="tw"><table><tr><th>Product</th><th>Category</th><th class="r">Units sold</th><th class="r">Revenue</th></tr>${top.map(p=>`<tr><td>${p.name}</td><td>${p.cat}</td><td class="r">${p.sold}</td><td class="r">${inr(p.rev)}</td></tr>`).join('')}</table></div></div>`}
+function prods(it){const cats=[...new Set(it.map(i=>i.cat))].sort();
+const rows=it.filter(i=>(!f.q||(i.name+i.sku).toLowerCase().includes(f.q.toLowerCase()))&&(!f.cat||i.cat===f.cat)&&(!f.st||(f.st==='attention'?['out','reorder'].includes(i.st):i.st===f.st)));
+return`<h1>Products</h1><div class="box"><h2>Record a sale</h2>${msg?`<div class="ok-msg">${msg}</div>`:''}<form id="sale" class="row"><label>Product<select name="p">${it.map(p=>`<option value="${p.id}">${p.sku} · ${p.name} (${p.stock} in stock)</option>`).join('')}</select></label><label>Quantity<input name="q" type="number" min="1" value="1" style="width:90px"></label><button class="p">Record sale</button></form><small>Stock, forecast, status and the dashboard update as you record sales.</small></div>
+<div class="row"><label>Search<input id="q" value="${f.q}" placeholder="Name or SKU"></label><label>Category<select id="cat"><option value="">All categories</option>${cats.map(c=>`<option ${f.cat===c?'selected':''}>${c}</option>`).join('')}</select></label><label>Status<select id="st">${[['','Any status'],['attention','Needs reordering'],['overstock','Overstocked'],['dead','No recent sales'],['ok','Healthy']].map(([v,t])=>`<option value="${v}" ${f.st===v?'selected':''}>${t}</option>`).join('')}</select></label></div>
+<div class="box"><div class="tw"><table><tr><th>SKU</th><th>Product</th><th>Category</th><th class="r">Stock</th><th class="r">Sold/day</th><th class="r">Days left</th><th>Status</th><th class="r">Price</th></tr>${rows.length?rows.map(p=>`<tr><td>${p.sku}</td><td>${p.name}</td><td>${p.cat}</td><td class="r">${p.stock}</td><td class="r">${p.avg}</td><td class="r">${p.dl??'–'}</td><td>${pill(p.st)}</td><td class="r">${inr(p.price)}</td></tr>`).join(''):'<tr><td colspan="8" class="m">No products match these filters.</td></tr>'}</table></div></div>`}
+function reorder(it){const u={out:0,reorder:1,dead:2,overstock:3,ok:4};const rows=[...it].sort((a,b)=>u[a.st]-u[b.st]||(a.dl??9999)-(b.dl??9999)).filter(i=>i.sug>0);
+return`<h1>Reorder plan</h1><p class="m" style="max-width:70ch">Reorder point = average daily sales × supplier lead time + safety stock. Suggested quantity covers the lead time plus 30 days of demand.</p><div class="box"><div class="tw"><table><tr><th>Product</th><th class="r">In stock</th><th class="r">Sold/day</th><th class="r">Reorder at</th><th class="r">Days left</th><th>Status</th><th class="r">Order</th><th>Class</th></tr>${rows.length?rows.map(p=>`<tr><td>${p.name}<small>${p.sku}</small></td><td class="r">${p.stock}</td><td class="r">${p.avg}</td><td class="r">${p.rop}</td><td class="r">${p.dl??'–'}</td><td>${pill(p.st)}</td><td class="r"><b>${p.sug}</b></td><td>${p.abc}</td></tr>`).join(''):'<tr><td colspan="8" class="m">Nothing needs ordering right now.</td></tr>'}</table></div></div>`}
+function render(){const sh=document.getElementById('shell'),lg=document.getElementById('login');if(!user){sh.hidden=true;lg.hidden=false;renderLogin();return}sh.hidden=false;lg.hidden=true;document.getElementById('me').innerHTML=`${user.name}<br><span class="role">${user.role}</span><button class="link" id="so">Sign out</button>`;document.getElementById('so').onclick=()=>{user=null;view='Dashboard';msg='';lerr='';render()};const it=calc();document.getElementById('nav').innerHTML=NAV.map(n=>`<button class="${n===view?'on':''}" data-v="${n}">${n}</button>`).join('');
+document.getElementById('main').innerHTML=`<div class="note">Preview with demo data. Sign out to return to the login page.</div>`+(view==='Dashboard'?dash(it):view==='Products'?prods(it):reorder(it));
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;msg='';render()});
+const sale=document.getElementById('sale');if(sale)sale.onsubmit=e=>{e.preventDefault();const p=P.find(x=>x.id===+sale.p.value),q=Math.max(1,+sale.q.value||1);
+if(q>p.stock){msg=`Only ${p.stock} in stock`}else{p.stock-=q;p.s[D-1]+=q;msg=`Sale recorded: ${q} × ${p.name}`}render()};
+const bind=(id,k)=>{const el=document.getElementById(id);if(el)el.oninput=()=>{f[k]=el.value;const pos=el.selectionStart;render();const n=document.getElementById(id);if(n){n.focus();if(k==='q')n.setSelectionRange(pos,pos)}}};
+bind('q','q');bind('cat','cat');bind('st','st')}
+const USERS={'admin@demo.com':{pw:'admin123',name:'Admin',role:'Administrator'},'user@demo.com':{pw:'user123',name:'Store Clerk',role:'Staff'}};
+let user=null,lmode='login',lerr='',lshow=false;
+const lpanel=document.getElementById('lpanel');
+function renderLogin(){
+  const reg=lmode==='register';
+  lpanel.innerHTML=`<form id="lf" novalidate><h2>${reg?'Create your account':'Sign in'}</h2>${lerr?`<div class="lerr" role="alert">${lerr}</div>`:''}
+  ${reg?'<label>Name<input name="name" autocomplete="name" required></label>':''}
+  <label>Email<input name="email" type="email" autocomplete="email" required></label>
+  <label>Password<span class="pw"><input name="pw" type="${lshow?'text':'password'}" minlength="6" autocomplete="${reg?'new-password':'current-password'}" required><button type="button" id="eye">${lshow?'Hide':'Show'}</button></span></label>
+  <button class="p go">${reg?'Create account':'Sign in'}</button>
+  <button type="button" class="link" id="sw">${reg?'Have an account? Sign in':'New here? Create an account'}</button>
+  ${reg?'':'<p class="hint">Demo logins: <button type="button" data-e="admin@demo.com" data-p="admin123">fill in admin</button> or <button type="button" data-e="user@demo.com" data-p="user123">fill in user</button></p>'}</form>`;
+  const fm=document.getElementById('lf');
+  document.getElementById('sw').onclick=()=>{lmode=reg?'login':'register';lerr='';renderLogin()};
+  document.getElementById('eye').onclick=()=>{const v=new FormData(fm),keep={name:v.get('name'),email:v.get('email'),pw:v.get('pw')};lshow=!lshow;renderLogin();const g=document.getElementById('lf');for(const k in keep)if(g[k]&&keep[k])g[k].value=keep[k]};
+  fm.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{fm.email.value=b.dataset.e;fm.pw.value=b.dataset.p});
+  fm.onsubmit=e=>{e.preventDefault();const email=fm.email.value.trim().toLowerCase(),pw=fm.pw.value;
+    if(!/^\S+@\S+\.\S+$/.test(email)){lerr='Enter a valid email address';return renderLogin()}
+    if(reg){const name=fm.name.value.trim();
+      if(name.length<2){lerr='Enter your name (at least 2 characters)';return renderLogin()}
+      if(pw.length<6){lerr='Password must be at least 6 characters';return renderLogin()}
+      if(USERS[email]){lerr='An account with that email already exists';return renderLogin()}
+      user={name,role:'Staff'};lerr='';return render()}
+    const u=USERS[email];
+    if(!u||u.pw!==pw){lerr='Email or password is incorrect';return renderLogin()}
+    user=u;lerr='';render()};
+}
+render();
+</script>
+</body>
+</html>

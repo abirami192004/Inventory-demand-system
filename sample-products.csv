@@ -1,0 +1,4 @@
+sku,name,category,supplier_id,unit_cost,unit_price,stock,lead_time_days,safety_stock
+SKU-2001,Insulated lunch box,Home,1,220,549,60,6,10
+SKU-2002,Phone stand,Electronics,2,90,249,120,5,15
+SKU-2003,Cotton socks (3 pack),Apparel,3,70,199,200,7,25
